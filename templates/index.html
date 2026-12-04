@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkLens</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 16px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>LinkLens</h1>
+        <h3>Intelligent Phishing & Malicious URL Analyzer</h3>
+        <p>Enter a URL to check whether it is safe or suspicious.</p>
+
+        <div class="nav-links">
+            <a class="history-link" href="{{ url_for('history') }}">View scan history</a>
+            <a class="history-link" href="{{ url_for('dashboard') }}">View Dashboard</a>
+        </div>
+
+        <form method="POST">
+            <input type="text" name="url" placeholder="Enter URL here..." required>
+            <button type="submit">Analyze URL</button>
+        </form>
+
+        {% if result %}
+        <div class="results">
+
+            <h2>Analysis Results</h2>
+
+            <p><strong>URL:</strong> {{ result.url }}</p>
+            <p><strong>URL Status:</strong> {{ result.url_status }}</p>
+            <p><strong>Risk Score:</strong> {{ result.risk_score }}/100</p>
+            <p>
+                <strong>Risk Level:</strong>
+                <span class="risk-{{ result.risk_level|lower }}">{{ result.risk_level }}</span>
+            </p>
+
+            <h3>Risk Score Indicator</h3>
+            <div class="risk-bar">
+                <div class="risk-fill risk-{{ result.risk_level|lower }}" data-risk="{{ result.risk_score }}"></div>
+            </div>
+
+            <h3>Warnings</h3>
+            {% if result.warnings %}
+                <ul>
+                    {% for warning in result.warnings %}
+                        <li>{{ warning }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No suspicious indicators detected.</p>
+            {% endif %}
+
+        </div>
+        {% endif %}
+
+    </div>
+
+    <script>
+        document.querySelectorAll(".risk-fill[data-risk]").forEach(function(bar) {
+            const score = Number(bar.dataset.risk);
+            if (Number.isFinite(score)) {
+                bar.style.width = Math.min(100, Math.max(0, score)) + "%";
+            }
+        });
+    </script>
+
+</body>
+</html>

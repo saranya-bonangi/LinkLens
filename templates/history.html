@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan History | LinkLens</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* Header buttons row */
+        .history-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* Red buttons (Clear History + Delete) */
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;      /* keeps the text on one line */
+        }
+
+        .btn-danger:hover {
+            background-color: #bb2d3b;
+        }
+
+        .btn-clear {
+            padding: 10px 16px;
+            border-radius: 6px;
+        }
+
+        .btn-delete {
+            padding: 7px 12px;
+            border-radius: 5px;
+        }
+
+        /* Long URLs wrap neatly inside their column */
+        .url-cell {
+            max-width: 320px;
+            overflow-wrap: anywhere;
+        }
+
+        /* Date stays on one line */
+        .date-cell {
+            white-space: nowrap;
+        }
+
+        /* Action column doesn't get squeezed */
+        .action-cell {
+            width: 1%;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <main class="history-container">
+
+        <header class="history-header">
+            <h1>Scan History</h1>
+
+            <div class="history-actions">
+                <a class="history-link" href="{{ url_for('home') }}">
+                    Back to URL analyzer
+                </a>
+
+                {% if scans %}
+                <form action="{{ url_for('clear_history') }}" method="POST"
+                      onsubmit="return confirm('Are you sure you want to delete all scan history?');">
+                    <button type="submit" class="btn-danger btn-clear">
+                        Clear History
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </header>
+
+        {% if scans %}
+
+        <div class="history-table-wrap">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>URL</th>
+                        <th>Status</th>
+                        <th>Risk</th>
+                        <th>Warnings</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for scan in scans %}
+                    <tr>
+                        <td class="date-cell">{{ scan.scanned_at }}</td>
+
+                        <td class="url-cell">{{ scan.url }}</td>
+
+                        <td>{{ scan.url_status }}</td>
+
+                        <td>
+                            <span class="risk-{{ scan.risk_level|lower }}">
+                                {{ scan.risk_level }} ({{ scan.risk_score }}/100)
+                            </span>
+                        </td>
+
+                        <td>{{ scan.warnings or "None" }}</td>
+
+                        <td class="action-cell">
+                            <form action="{{ url_for('delete_individual_scan', scan_id=scan.id) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Delete this scan record?');">
+                                <button type="submit" class="btn-danger btn-delete">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <p class="empty-history">
+            No scans yet. Analyze a URL and it will appear here.
+        </p>
+
+        {% endif %}
+
+    </main>
+</body>
+</html>
