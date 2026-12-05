@@ -63,3 +63,13 @@ LinkLens uses basic rule-based checks for educational purposes. A low risk score
 
 ## Author
 Bonangi Saranyasai
+## Screenshots
+
+### Home Page
+![Home Page](screenshots/home.png)
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Scan History
+![Scan History](screenshots/history.png)
